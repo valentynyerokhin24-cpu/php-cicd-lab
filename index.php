@@ -2,7 +2,17 @@
 
 declare(strict_types=1);
 
-use Exception;
+use App\Core\Database;
+use App\Core\EntityFactory;
+use App\Models\Product;
+use App\Services\ConsoleLogger;
+use App\Services\EntityService;
+use App\Tasks\ExamAssessment;
+use App\Tasks\FinalExamAssessment;
+use App\Tasks\Group;
+use App\Tasks\Student;
+use App\Tasks\TestAssessment;
+use App\Tasks\Triangle;
 use Faker\Factory;
 
 use function App\Services\applyDiscount;
@@ -35,27 +45,111 @@ $text = 'Монітор, клавіатура, миша, відеокарта';
 $lastThreeWords = lastThreeWords($text);
 $letterSample = 'Аа, аксесуари';
 $letterCount = countCyrillicALetters($letterSample);
+
+$factory = new EntityFactory();
+$productEntity = $factory->createEntity('product', [
+    'id' => 'GPU-5070',
+    'createdAt' => '2026-11-30',
+    'name' => 'Відеокарта RTX 5070',
+    'price' => 31999.0,
+]);
+$userEntity = $factory->createEntity('user', [
+    'id' => 'USR-12',
+    'createdAt' => '2026-11-30',
+    'fullName' => 'Валентин Єрохін',
+    'email' => 'valentyn@example.com',
+]);
+
+$entityService = new EntityService(new ConsoleLogger());
+
+$group = new Group(41, 'КН-41');
+$group->addStudent(new Student(1, 'Валентин', 'Єрохін', '2005-05-12'));
+$group->addStudent(new Student(2, 'Анастасія', 'Ковальчук', '2005-08-20'));
+$foundStudent = $group->searchStudent('Єрохін');
+
+$testAssessment = new TestAssessment('Основи PHP');
+$examAssessment = new ExamAssessment('ООП у PHP');
+$finalExamAssessment = new FinalExamAssessment('Вебпрограмування');
+
+$triangle = new Triangle(3.0, 4.0, 5.0);
 ?>
 <!DOCTYPE html>
 <html lang="uk">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Основи PHP — інтернет-магазин техніки</title>
+    <title>ООП та патерни проєктування у PHP — Лабораторна робота №4</title>
 </head>
 <body>
     <main>
-        <h1>Лабораторна робота №3: інтернет-магазин комп’ютерної техніки</h1>
+        <h1>Лабораторна робота №4: ООП у PHP та патерни проєктування (Варіант 12)</h1>
+
+        <section>
+            <h2>1. Патерн Singleton (Database)</h2>
+            <p>
+                <?php
+                $db1 = Database::getInstance();
+$db2 = Database::getInstance();
+echo 'Один і той самий екземпляр підключення: '.($db1 === $db2 ? 'Так (true)' : 'Ні (false)');
+?>
+            </p>
+        </section>
+
+        <section>
+            <h2>2. Патерн Factory, Наслідування, Інтерфейс та Трейт</h2>
+            <p><?= htmlspecialchars($productEntity->getDetails(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
+            <p><?= htmlspecialchars($userEntity->getDetails(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
+            <?php if ($productEntity instanceof Product) { ?>
+                <h3>Експорт товару у JSON (JsonExportTrait):</h3>
+                <pre><?= htmlspecialchars($productEntity->exportToJson(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></pre>
+            <?php } ?>
+        </section>
+
+        <section>
+            <h2>3. Патерн Dependency Injection (EntityService + ConsoleLogger)</h2>
+            <p><?php $entityService->processEntity($productEntity); ?></p>
+            <p><?php $entityService->processEntity($userEntity); ?></p>
+        </section>
+
+        <section>
+            <h2>4. Індивідуальне завдання — Варіант 12</h2>
+            <h3>Композиція класів (Group та Student)</h3>
+            <p><?= htmlspecialchars($group->getGroupInfo(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
+            <p>
+                Знайдений студент:
+                <?= $foundStudent !== null
+                    ? htmlspecialchars("{$foundStudent->surname} {$foundStudent->name} (д.н. {$foundStudent->birthday})", ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+                    : 'Не знайдено' ?>
+            </p>
+
+            <h3>Ієрархія класів (Випробування → Тест → Іспит → Випускний іспит)</h3>
+            <ul>
+                <li><?= htmlspecialchars($testAssessment->getDescription(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></li>
+                <li><?= htmlspecialchars($examAssessment->getDescription(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></li>
+                <li><?= htmlspecialchars($finalExamAssessment->getDescription(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></li>
+            </ul>
+
+            <h3>Інкапсуляція алгоритмів (Triangle з readonly властивостями)</h3>
+            <p>
+                Сторони трикутника: a = <?= $triangle->a ?>, b = <?= $triangle->b ?>, c = <?= $triangle->c ?> |
+                Периметр: <?= number_format($triangle->getPerimeter(), 2, ',', ' ') ?> |
+                Площа (формула Герона): <?= number_format($triangle->getArea(), 2, ',', ' ') ?>
+            </p>
+        </section>
+
+        <hr>
+
+        <h2>Базові операції (Лабораторна робота №3)</h2>
 
         <?php require __DIR__.'/app/Models/EntityArray.php'; ?>
 
         <section>
-            <h2>Типізовані операції</h2>
+            <h3>Типізовані операції</h3>
             <p>Вартість 2 товарів по 749,99: <?= number_format($lineTotal, 2, ',', ' ') ?> грн</p>
             <?php
 try {
     applyDiscount(749.99, 150);
-} catch (Exception $exception) {
+} catch (Throwable $exception) {
     echo '<p>Помилка знижки: '
         .htmlspecialchars($exception->getMessage(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
         .'</p>';
@@ -66,15 +160,8 @@ try {
         </section>
 
         <section>
-            <h2>Тестові ціни Faker</h2>
+            <h3>Тестові ціни Faker</h3>
             <p>Згенеровано 10 цін; поріг відбору: <?= number_format($minThreshold, 2, ',', ' ') ?> грн.</p>
-            <h3>Усі ціни</h3>
-            <ul>
-                <?php foreach ($prices as $price) { ?>
-                    <li><?= number_format($price, 2, ',', ' ') ?> грн</li>
-                <?php } ?>
-            </ul>
-            <h3>Ціни від порога</h3>
             <ul>
                 <?php foreach ($filteredPrices as $price) { ?>
                     <li><?= number_format($price, 2, ',', ' ') ?> грн</li>
@@ -83,13 +170,12 @@ try {
         </section>
 
         <section>
-            <h2>Алгоритмічні завдання — варіант 12</h2>
+            <h3>Алгоритмічні завдання — варіант 12</h3>
             <p>
                 Циклічний зсув вправо:
                 [<?= implode(', ', $numbers) ?>] →
                 [<?= implode(', ', $shiftedNumbers) ?>]
             </p>
-            <p>Текст: <?= htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
             <p>
                 Три останні слова:
                 <?= htmlspecialchars(implode(', ', $lastThreeWords), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>
