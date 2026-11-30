@@ -46,7 +46,7 @@ $lastThreeWords = lastThreeWords($text);
 $letterSample = 'Аа, аксесуари';
 $letterCount = countCyrillicALetters($letterSample);
 
-$factory = new EntityFactory();
+$factory = new EntityFactory;
 $productEntity = $factory->createEntity('product', [
     'id' => 'GPU-5070',
     'createdAt' => '2026-11-30',
@@ -60,7 +60,7 @@ $userEntity = $factory->createEntity('user', [
     'email' => 'valentyn@example.com',
 ]);
 
-$entityService = new EntityService(new ConsoleLogger());
+$entityService = new EntityService(new ConsoleLogger);
 
 $group = new Group(41, 'КН-41');
 $group->addStudent(new Student(1, 'Валентин', 'Єрохін', '2005-05-12'));

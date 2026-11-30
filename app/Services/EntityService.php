@@ -11,7 +11,9 @@ use InvalidArgumentException;
 
 class EntityService
 {
-    public function __construct(private LoggerInterface $logger) {}
+    public function __construct(private LoggerInterface $logger)
+    {
+    }
 
     public function processEntity(AbstractEntity $entity): string
     {

@@ -31,7 +31,7 @@ class OopArchitectureTest extends TestCase
 
     public function test_factory_and_json_export(): void
     {
-        $factory = new EntityFactory();
+        $factory = new EntityFactory;
         $product = $factory->createEntity('product', [
             'id' => 'P-100',
             'createdAt' => '2026-11-30',
@@ -45,7 +45,7 @@ class OopArchitectureTest extends TestCase
 
     public function test_dependency_injection_in_entity_service(): void
     {
-        $factory = new EntityFactory();
+        $factory = new EntityFactory;
         $user = $factory->createEntity('user', [
             'id' => 'U-10',
             'createdAt' => '2026-11-30',
@@ -53,7 +53,7 @@ class OopArchitectureTest extends TestCase
             'email' => 'valentyn@example.com',
         ]);
 
-        $service = new EntityService(new FileLogger());
+        $service = new EntityService(new FileLogger);
         ob_start();
         $details = $service->processEntity($user);
         $output = (string) ob_get_clean();

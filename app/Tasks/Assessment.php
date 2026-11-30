@@ -8,7 +8,9 @@ abstract class Assessment
 {
     public function __construct(
         protected string $title
-    ) {}
+    )
+    {
+    }
 
     abstract public function getPassingScore(): int;
 

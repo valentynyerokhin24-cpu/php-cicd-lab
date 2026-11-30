@@ -11,5 +11,7 @@ class Student
         public string $name,
         public string $surname,
         public string $birthday
-    ) {}
+    )
+    {
+    }
 }
