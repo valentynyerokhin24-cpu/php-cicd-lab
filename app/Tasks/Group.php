@@ -13,9 +13,7 @@ class Group
         private int $group_id,
         private string $name,
         private array $students = []
-    )
-    {
-    }
+    ) {}
 
     public function addStudent(Student $student): void
     {
@@ -24,7 +22,7 @@ class Group
 
     public function removeStudent(int $id): bool
     {
-        if (!isset($this->students[$id])) {
+        if (! isset($this->students[$id])) {
             return false;
         }
 
