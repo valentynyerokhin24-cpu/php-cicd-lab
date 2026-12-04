@@ -25,7 +25,7 @@ class CategoryController extends Controller
 
     public function create(): View
     {
-        return $this->formView(new Category(), 'Створення категорії');
+        return $this->formView(new Category, 'Створення категорії');
     }
 
     public function store(Request $request): RedirectResponse

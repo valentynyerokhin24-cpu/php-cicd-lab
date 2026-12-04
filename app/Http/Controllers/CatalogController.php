@@ -28,7 +28,7 @@ class CatalogController extends Controller
     public function create(): View
     {
         return view('catalog.create', [
-            'product' => new Product(),
+            'product' => new Product,
             'categories' => Category::query()->orderBy('name')->get(),
             'suppliers' => Supplier::query()->orderBy('name')->get(),
         ]);

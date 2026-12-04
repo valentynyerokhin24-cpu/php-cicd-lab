@@ -25,7 +25,7 @@ class SupplierController extends Controller
 
     public function create(): View
     {
-        return $this->formView(new Supplier(), 'Створення постачальника');
+        return $this->formView(new Supplier, 'Створення постачальника');
     }
 
     public function store(Request $request): RedirectResponse
