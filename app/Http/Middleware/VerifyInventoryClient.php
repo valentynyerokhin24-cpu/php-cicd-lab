@@ -12,7 +12,8 @@ class VerifyInventoryClient
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->isMethod('post') && ! $request->hasHeader('X-App-Client')) {
+        if (in_array($request->method(), ['POST', 'PUT', 'PATCH', 'DELETE'], true)
+            && ! $request->hasHeader('X-App-Client')) {
             return response()->json([
                 'status' => 'access_denied',
                 'message' => 'Відхилено: відсутній обов\'язковий заголовок X-App-Client.',
