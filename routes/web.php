@@ -26,4 +26,12 @@ Route::prefix('products')->name('products.')->group(function () {
     Route::get('/{id}', [ProductController::class, 'show'])
         ->whereNumber('id')
         ->name('show');
+    Route::match(['put', 'patch'], '/{id}', [ProductController::class, 'update'])
+        ->whereNumber('id')
+        ->middleware('inventory.client')
+        ->name('update');
+    Route::delete('/{id}', [ProductController::class, 'destroy'])
+        ->whereNumber('id')
+        ->middleware('inventory.client')
+        ->name('destroy');
 });
