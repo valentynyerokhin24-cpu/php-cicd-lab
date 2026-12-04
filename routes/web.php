@@ -2,13 +2,18 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SupplierController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', fn () => view('home'))->name('home');
+
+Route::resource('catalog', CatalogController::class);
+Route::resource('categories', CategoryController::class)->except(['show']);
+Route::resource('suppliers', SupplierController::class)->except(['show']);
 
 Route::get('/health', fn () => response()->json([
     'status' => 'OK',
