@@ -8,9 +8,11 @@
             <h1 class="h2 mb-1">{{ $title }}</h1>
             <p class="text-secondary mb-0">Довідник для каталогу товарів.</p>
         </div>
-        <a class="btn btn-primary" href="{{ route($routePrefix.'.create') }}">
-            Додати {{ $singular }}
-        </a>
+        @auth
+            <a class="btn btn-primary" href="{{ route($routePrefix.'.create') }}">
+                Додати {{ $singular }}
+            </a>
+        @endauth
     </div>
 
     <div class="table-responsive bg-white rounded shadow-sm">
@@ -28,14 +30,16 @@
                         <td>{{ $item->name }}</td>
                         <td>{{ $item->products_count }}</td>
                         <td class="text-nowrap">
-                            <a class="btn btn-sm btn-outline-secondary"
-                                href="{{ route($routePrefix.'.edit', $item) }}">Редагувати</a>
-                            <form class="d-inline" action="{{ route($routePrefix.'.destroy', $item) }}" method="POST"
-                                onsubmit="return confirm('Видалити {{ $singular }}?');">
-                                @csrf
-                                @method('DELETE')
-                                <button class="btn btn-sm btn-outline-danger" type="submit">Видалити</button>
-                            </form>
+                            @auth
+                                <a class="btn btn-sm btn-outline-secondary"
+                                    href="{{ route($routePrefix.'.edit', $item) }}">Редагувати</a>
+                                <form class="d-inline" action="{{ route($routePrefix.'.destroy', $item) }}" method="POST"
+                                    onsubmit="return confirm('Видалити {{ $singular }}?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Видалити</button>
+                                </form>
+                            @endauth
                         </td>
                     </tr>
                 @empty

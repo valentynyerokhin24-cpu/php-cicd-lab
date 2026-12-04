@@ -9,7 +9,9 @@
             <h1 class="h2 mt-2 mb-1">{{ $product->name }}</h1>
             <p class="text-secondary mb-0">Артикул: {{ $product->sku }}</p>
         </div>
-        <a class="btn btn-primary" href="{{ route('catalog.edit', $product) }}">Редагувати</a>
+        @can('update', $product)
+            <a class="btn btn-primary" href="{{ route('catalog.edit', $product) }}">Редагувати</a>
+        @endcan
     </div>
 
     <div class="card shadow-sm">

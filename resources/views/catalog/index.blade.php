@@ -8,7 +8,9 @@
             <h1 class="h2 mb-1">Каталог товарів</h1>
             <p class="text-secondary mb-0">Комплектуючі, категорії та постачальники.</p>
         </div>
-        <a class="btn btn-primary" href="{{ route('catalog.create') }}">Додати товар</a>
+        @auth
+            <a class="btn btn-primary" href="{{ route('catalog.create') }}">Додати товар</a>
+        @endauth
     </div>
 
     <div class="table-responsive bg-white rounded shadow-sm">
@@ -42,14 +44,18 @@
                         <td class="text-nowrap">
                             <a class="btn btn-sm btn-outline-primary"
                                 href="{{ route('catalog.show', $product) }}">Перегляд</a>
-                            <a class="btn btn-sm btn-outline-secondary"
-                                href="{{ route('catalog.edit', $product) }}">Редагувати</a>
-                            <form class="d-inline" action="{{ route('catalog.destroy', $product) }}" method="POST"
-                                onsubmit="return confirm('Видалити цей товар?');">
-                                @csrf
-                                @method('DELETE')
-                                <button class="btn btn-sm btn-outline-danger" type="submit">Видалити</button>
-                            </form>
+                            @can('update', $product)
+                                <a class="btn btn-sm btn-outline-secondary"
+                                    href="{{ route('catalog.edit', $product) }}">Редагувати</a>
+                            @endcan
+                            @can('delete', $product)
+                                <form class="d-inline" action="{{ route('catalog.destroy', $product) }}" method="POST"
+                                    onsubmit="return confirm('Видалити цей товар?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Видалити</button>
+                                </form>
+                            @endcan
                         </td>
                     </tr>
                 @empty
