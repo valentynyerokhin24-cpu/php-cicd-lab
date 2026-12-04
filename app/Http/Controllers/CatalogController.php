@@ -36,6 +36,8 @@ class CatalogController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $this->authorize('create', Product::class);
+
         $validated = $request->validate([
             'sku' => ['required', 'string', 'min:3', 'max:50', 'unique:products,sku'],
             'name' => ['required', 'string', 'min:2', 'max:255'],
@@ -48,6 +50,7 @@ class CatalogController extends Controller
 
         $supplierIds = $validated['supplier_ids'] ?? [];
         unset($validated['supplier_ids']);
+        $validated['user_id'] = $request->user()->id;
 
         DB::transaction(function () use ($validated, $supplierIds): void {
             $product = Product::create($validated);
@@ -68,6 +71,7 @@ class CatalogController extends Controller
 
     public function edit(Product $catalog): View
     {
+        $this->authorize('update', $catalog);
         $catalog->load('suppliers:id,name');
 
         return view('catalog.edit', [
@@ -79,6 +83,8 @@ class CatalogController extends Controller
 
     public function update(Request $request, Product $catalog): RedirectResponse
     {
+        $this->authorize('update', $catalog);
+
         $validated = $request->validate([
             'sku' => [
                 'required',
@@ -110,6 +116,7 @@ class CatalogController extends Controller
 
     public function destroy(Product $catalog): RedirectResponse
     {
+        $this->authorize('delete', $catalog);
         $catalog->delete();
 
         return redirect()

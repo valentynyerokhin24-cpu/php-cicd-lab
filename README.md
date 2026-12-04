@@ -64,3 +64,13 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## REST API v1
+
+Документація API доступна у Swagger UI за адресою `/api/documentation`.
+Публічні запити до каталогу: `GET /api/v1/products` і `GET /api/v1/products/{product}`.
+Для створення, зміни та видалення товарів потрібен Bearer-токен, який можна отримати
+через `POST /api/v1/register` або `POST /api/v1/login`. Користувач може змінювати
+та видаляти лише власні товари.
+
+OpenAPI-специфікація генерується командою `php artisan l5-swagger:generate`.

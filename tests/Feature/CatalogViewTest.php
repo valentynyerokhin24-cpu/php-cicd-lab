@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Supplier;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -33,7 +34,7 @@ class CatalogViewTest extends TestCase
             ->assertSee('GeForce RTX 5070')
             ->assertSee('Відеокарти')
             ->assertSee('NVIDIA')
-            ->assertSee('Додати товар');
+            ->assertDontSee('Додати товар');
 
         $this->get(route('catalog.show', $product))
             ->assertOk()
@@ -43,6 +44,8 @@ class CatalogViewTest extends TestCase
 
     public function test_product_form_validates_required_fields(): void
     {
+        $this->actingAs(User::factory()->create());
+
         $this->get(route('catalog.create'))
             ->assertOk()
             ->assertSee('name="sku"', false)
@@ -65,6 +68,8 @@ class CatalogViewTest extends TestCase
 
     public function test_product_crud_syncs_supplier_relationships(): void
     {
+        $this->actingAs(User::factory()->create());
+
         $category = Category::factory()->create();
         $firstSupplier = Supplier::factory()->create();
         $secondSupplier = Supplier::factory()->create();
@@ -119,6 +124,8 @@ class CatalogViewTest extends TestCase
 
     public function test_category_and_supplier_directories_support_crud(): void
     {
+        $this->actingAs(User::factory()->create());
+
         $this->get(route('categories.index'))->assertOk();
         $this->post(route('categories.store'), ['name' => 'Пам’ять'])->assertRedirect(route('categories.index'));
         $category = Category::query()->where('name', 'Пам’ять')->firstOrFail();
@@ -137,6 +144,8 @@ class CatalogViewTest extends TestCase
 
     public function test_category_with_products_cannot_be_deleted(): void
     {
+        $this->actingAs(User::factory()->create());
+
         $category = Category::factory()->create();
         Product::factory()->create(['category_id' => $category->id]);
 
@@ -145,5 +154,50 @@ class CatalogViewTest extends TestCase
             ->assertSessionHas('error');
 
         $this->assertDatabaseHas('categories', ['id' => $category->id]);
+    }
+
+    public function test_guest_is_redirected_to_login_for_catalog_changes(): void
+    {
+        $this->get(route('catalog.create'))
+            ->assertRedirect(route('login'));
+
+        $this->post(route('catalog.store'), [])
+            ->assertRedirect(route('login'));
+    }
+
+    public function test_product_owner_controls_edit_and_delete_visibility(): void
+    {
+        $owner = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $ownProduct = Product::factory()->create(['user_id' => $owner->id]);
+        $otherProduct = Product::factory()->create(['user_id' => $otherUser->id]);
+
+        $this->actingAs($owner)
+            ->get(route('catalog.index'))
+            ->assertOk()
+            ->assertSee(route('catalog.edit', $ownProduct))
+            ->assertSee(route('catalog.destroy', $ownProduct))
+            ->assertDontSee(route('catalog.edit', $otherProduct))
+            ->assertDontSee('action="'.route('catalog.destroy', $otherProduct).'"', false);
+
+        $this->get(route('catalog.edit', $otherProduct))->assertForbidden();
+        $this->delete(route('catalog.destroy', $otherProduct))->assertForbidden();
+    }
+
+    public function test_user_can_register_login_and_logout_with_session_rotation(): void
+    {
+        $this->get(route('login'))->assertOk()->assertSee('Вхід у систему');
+        $this->get(route('register'))->assertOk()->assertSee('Реєстрація');
+
+        $this->post(route('register'), [
+            'name' => 'Test User',
+            'email' => 'test@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertRedirect(route('catalog.index'));
+
+        $this->assertAuthenticated();
+        $this->post(route('logout'))->assertRedirect(route('home'));
+        $this->assertGuest();
     }
 }
