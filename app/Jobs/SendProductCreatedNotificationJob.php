@@ -15,9 +15,7 @@ class SendProductCreatedNotificationJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    public function __construct(public readonly Product $product)
-    {
-    }
+    public function __construct(public readonly Product $product) {}
 
     public function handle(): void
     {

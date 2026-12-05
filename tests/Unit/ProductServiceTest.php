@@ -15,7 +15,7 @@ class ProductServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->service = new ProductService();
+        $this->service = new ProductService;
     }
 
     public function test_calculates_discounted_price_correctly(): void

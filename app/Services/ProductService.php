@@ -91,9 +91,9 @@ class ProductService
             if (array_key_exists('stock_quantity', $data)) {
                 $payload['stock_quantity'] = $data['stock_quantity'];
             }
-            if (!empty($data['category_id'])) {
+            if (! empty($data['category_id'])) {
                 $payload['category_id'] = (int) $data['category_id'];
-            } elseif (!empty($data['category'])) {
+            } elseif (! empty($data['category'])) {
                 $category = Category::firstOrCreate(['name' => (string) $data['category']]);
                 $payload['category_id'] = (int) $category->id;
             }
@@ -140,7 +140,7 @@ class ProductService
 
     private function resolveCategoryId(array $data): int
     {
-        if (!empty($data['category_id'])) {
+        if (! empty($data['category_id'])) {
             return (int) $data['category_id'];
         }
 
